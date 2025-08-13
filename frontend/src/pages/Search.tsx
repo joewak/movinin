@@ -87,9 +87,7 @@ const Properties = () => {
       setAllAgencies(_allAgencies)
       setAgencies(_agencies)
       setLoading(false)
-      if (!user || (user && user.verified)) {
-        setVisible(true)
-      }
+      setVisible(true)
     } catch (err) {
       helper.error(err)
     }

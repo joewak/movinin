@@ -491,3 +491,14 @@ export const getStayConnected = () => {
   const value = JSON.parse(localStorage.getItem('mi-fe-stay-connected') ?? 'false')
   return value as boolean
 }
+
+/**
+ * Check user verification status by email.
+ *
+ * @param {string} email
+ * @returns {Promise<number>}
+ */
+export const checkVerificationStatus = (email: string): Promise<number> =>
+  axiosInstance
+    .get(`/api/check-verification-status/${encodeURIComponent(email)}`)
+    .then((res) => res.status)
