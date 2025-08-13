@@ -11,6 +11,7 @@ import { strings } from '@/lang/properties'
 import * as helper from '@/utils/helper'
 import PropertyInfo from '@/components/PropertyInfo'
 import AgencyBadge from '@/components/AgencyBadge'
+import { useUserContext } from '@/context/UserContext'
 
 import '@/assets/css/property-component.css'
 
@@ -36,6 +37,7 @@ const Property = ({
   hideActions,
 }: PropertyProps) => {
   const navigate = useNavigate()
+  const { user } = useUserContext() || {}
 
   const [language, setLanguage] = useState('')
   const [days, setDays] = useState(0)
@@ -122,14 +124,18 @@ const Property = ({
                     variant="contained"
                     className="btn-margin-bottom btn-book"
                     onClick={() => {
-                      navigate('/checkout', {
-                        state: {
-                          propertyId: property._id,
-                          locationId: location,
-                          from,
-                          to
-                        }
-                      })
+                      if (user) {
+                        navigate('/checkout', {
+                          state: {
+                            propertyId: property._id,
+                            locationId: location,
+                            from,
+                            to
+                          }
+                        })
+                      } else {
+                        navigate(`/sign-in?p=${property._id}&l=${location}&f=${from?.getTime()}&t=${to?.getTime()}&from=checkout`)
+                      }
                     }}
                   >
                     {strings.BOOK}

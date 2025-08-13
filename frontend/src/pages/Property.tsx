@@ -20,12 +20,14 @@ import AgencyBadge from '@/components/AgencyBadge'
 import DatePicker from '@/components/DatePicker'
 import Footer from '@/components/Footer'
 import Progress from '@/components/Progress'
+import { useUserContext } from '@/context/UserContext'
 
 import '@/assets/css/property.css'
 
 const Property = () => {
   const navigate = useNavigate()
   const location = useLocation()
+  const { user } = useUserContext() || {}
 
   const _minDate = new Date()
   _minDate.setDate(_minDate.getDate() + 1)
@@ -184,14 +186,18 @@ const Property = () => {
                         onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
                           e.preventDefault()
 
-                          navigate('/checkout', {
-                            state: {
-                              propertyId: property._id,
-                              locationId: property.location._id,
-                              from,
-                              to
-                            }
-                          })
+                          if (user) {
+                            navigate('/checkout', {
+                              state: {
+                                propertyId: property._id,
+                                locationId: property.location._id,
+                                from,
+                                to
+                              }
+                            })
+                          } else {
+                            navigate(`/sign-in?p=${property._id}&l=${property.location._id}&f=${from?.getTime()}&t=${to?.getTime()}&from=checkout`)
+                          }
                         }}
                       >
                         <FormControl className="from">
