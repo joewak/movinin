@@ -472,6 +472,18 @@ export const hasPassword = (id: string): Promise<number> => axiosInstance
   .then((res) => res.status)
 
 /**
+ * Check user verification status by email.
+ *
+ * @param {string} email
+ * @returns {Promise<number>}
+ */
+export const checkVerificationStatus = (email: string): Promise<number> => axiosInstance
+  .get(
+    `/api/check-verification-status/${encodeURIComponent(email)}`
+  )
+  .then((res) => res.status)
+
+/**
 * Persist stayConnected.
 *
 * @param {string} id

@@ -1,9 +1,8 @@
-import React, { useState, useEffect, ReactNode } from 'react'
-import { Button } from '@mui/material'
+import React, { useEffect, ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Alert, Button } from '@mui/material'
 import * as movininTypes from ':movinin-types'
-import { strings } from '@/lang/master'
 import * as UserService from '@/services/UserService'
-import * as helper from '@/utils/helper'
 import { useAnalytics } from '@/utils/useAnalytics'
 import { useUserContext, UserContextType } from '@/context/UserContext'
 import Unauthorized from '@/components/Unauthorized'
@@ -20,9 +19,9 @@ const Layout = ({
   onLoad
 }: LayoutProps) => {
   useAnalytics()
+  const navigate = useNavigate()
 
   const { user, userLoaded, unauthorized } = useUserContext() as UserContextType
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const currentUser = UserService.getCurrentUser()
@@ -30,49 +29,60 @@ const Layout = ({
     if (!currentUser && strict) {
       UserService.signout(true, false)
     } else if (userLoaded) {
-      setLoading(false)
+      // Define pages that unverified users can access
+      const allowedPagesForUnverified = [
+        '/',
+        '/email-validation',
+        '/sign-out',
+        '/search',
+        '/property',
+        '/agencies',
+        '/destinations',
+        '/about',
+        '/contact',
+        '/tos',
+        '/privacy',
+        '/cookie-policy'
+      ]
+
+      // If user is logged in but not verified, only redirect if they're trying to access restricted pages
+      if (user && !user.verified && !allowedPagesForUnverified.includes(window.location.pathname)) {
+        navigate('/email-validation', { state: { email: user.email } })
+        return
+      }
 
       if (onLoad) {
         onLoad(user || undefined)
       }
     }
-  }, [user, userLoaded, strict]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, userLoaded, strict, navigate]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleResend = async (e: React.MouseEvent<HTMLElement>) => {
-    e.preventDefault()
-
-    try {
-      if (user) {
-        const data = { email: user.email }
-
-        const status = await UserService.resendLink(data)
-        if (status === 200) {
-          helper.info(strings.VALIDATION_EMAIL_SENT)
-        } else {
-          helper.error(null, strings.VALIDATION_EMAIL_ERROR)
-        }
-      }
-    } catch (err) {
-      helper.error(err, strings.VALIDATION_EMAIL_ERROR)
-    }
-  }
 
   return (
     <>
       {
         !(unauthorized && strict) && (
-          (!user && !loading) || (user && user.verified) ? (
-            <div className="content">{children}</div>
-          ) : (
-            !loading && (
-              <div className="validate-email">
-                <span>{strings.VALIDATE_EMAIL}</span>
-                <Button type="button" variant="contained" className="btn-primary btn-resend" onClick={handleResend}>
-                  {strings.RESEND}
-                </Button>
-              </div>
-            )
-          )
+          <div className="content">
+            {/* Show verification banner for unverified users on allowed pages */}
+            {user && !user.verified && window.location.pathname !== '/email-validation' && (
+              <Alert 
+                severity="warning" 
+                sx={{ mb: 2 }}
+                action={
+                  <Button 
+                    color="inherit" 
+                    size="small" 
+                    onClick={() => navigate('/email-validation', { state: { email: user.email } })}
+                  >
+                    Verify Email
+                  </Button>
+                }
+              >
+                Please verify your email address ({user.email}) to access all features. Check your inbox for the verification email.
+              </Alert>
+            )}
+            {children}
+          </div>
         )
       }
       {unauthorized && strict && <Unauthorized />}

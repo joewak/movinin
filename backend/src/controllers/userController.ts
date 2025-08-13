@@ -1577,3 +1577,35 @@ export const hasPassword = async (req: Request, res: Response) => {
     res.status(400).send(i18n.t('DB_ERROR') + err)
   }
 }
+
+/**
+ * Check user verification status by email.
+ *
+ * @async
+ * @param {Request} req
+ * @param {Response} res
+ * @returns {unknown}
+ */
+export const checkVerificationStatus = async (req: Request, res: Response) => {
+  const { email } = req.params
+  
+  try {
+    const decodedEmail = decodeURIComponent(email)
+    const user = await User.findOne({ email: decodedEmail })
+
+    if (!user) {
+      res.sendStatus(404)
+      return
+    }
+
+    if (user.verified) {
+      res.sendStatus(200)
+      return
+    }
+
+    res.sendStatus(204)
+  } catch (err) {
+    logger.error(`[user.checkVerificationStatus] ${i18n.t('DB_ERROR')} ${email}`, err)
+    res.status(400).send(i18n.t('DB_ERROR') + err)
+  }
+}

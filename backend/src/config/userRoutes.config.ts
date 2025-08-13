@@ -31,6 +31,7 @@ const routes = {
   verifyRecaptcha: '/api/verify-recaptcha/:token/:ip',
   sendEmail: '/api/send-email',
   hasPassword: '/api/has-password/:id',
+  checkVerificationStatus: '/api/check-verification-status/:email',
 }
 
 export default routes

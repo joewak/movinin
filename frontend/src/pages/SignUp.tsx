@@ -19,7 +19,6 @@ import * as helper from '@/utils/helper'
 import { strings as commonStrings } from '@/lang/common'
 import { strings } from '@/lang/sign-up'
 import * as UserService from '@/services/UserService'
-import { useUserContext, UserContextType } from '@/context/UserContext'
 import { useRecaptchaContext, RecaptchaContextType } from '@/context/RecaptchaContext'
 import Layout from '@/components/Layout'
 import Error from '@/components/Error'
@@ -34,7 +33,6 @@ import '@/assets/css/signup.css'
 const SignUp = () => {
   const navigate = useNavigate()
 
-  const { setUser, setUserLoaded } = useUserContext() as UserContextType
   const { reCaptchaLoaded, generateReCaptchaToken } = useRecaptchaContext() as RecaptchaContextType
 
   const [language, setLanguage] = useState(env.DEFAULT_LANGUAGE)
@@ -234,23 +232,8 @@ const SignUp = () => {
       const status = await UserService.signup(data)
 
       if (status === 200) {
-        const signInResult = await UserService.signin({
-          email,
-          password,
-        })
-
-        if (signInResult.status === 200) {
-          const user = await UserService.getUser(signInResult.data._id)
-          setUser(user)
-          setUserLoaded(true)
-          navigate(`/${window.location.search}`)
-        } else {
-          setPasswordError(false)
-          setRecaptchaError(false)
-          setPasswordsDontMatch(false)
-          setError(true)
-          setTosError(false)
-        }
+        // Redirect to email validation page instead of signing in
+        navigate('/email-validation', { state: { email, password } })
       } else {
         setPasswordError(false)
         setRecaptchaError(false)
